@@ -1432,8 +1432,9 @@ public class MainUI {
         exposureButton.setVisibility(visibility);
         // View settingsButton = main_activity.findViewById(R.id.settings);
         // settingsButton.setVisibility(visibility);
-        View galleryButton = main_activity.findViewById(R.id.gallery);
-        galleryButton.setVisibility(visibility);
+        // RenCam: the gallery thumbnail is intentionally NOT hidden here - it is the persistent
+        // "last photo" shortcut (like iOS Camera) and its visibility is managed by showGUI() /
+        // setImmersiveMode() instead.
     }
 
     public void setImmersiveMode(final boolean immersive_mode) {
@@ -1518,7 +1519,7 @@ public class MainUI {
                 if( main_activity.getPreview().supportsZoom() && sharedPreferences.getBoolean(PreferenceKeys.ShowZoomControlsPreferenceKey, false) ) {
                     zoomControls.setVisibility(visibility);
                 }
-                if( main_activity.getPreview().supportsZoom() && sharedPreferences.getBoolean(PreferenceKeys.ShowZoomSliderControlsPreferenceKey, true) ) {
+                if( main_activity.getPreview().supportsZoom() && sharedPreferences.getBoolean(PreferenceKeys.ShowZoomSliderControlsPreferenceKey, false) ) {
                     zoomSeekBar.setVisibility(visibility);
                 }
                 if( main_activity.showManualFocusSeekbar(false) )
@@ -1654,7 +1655,13 @@ public class MainUI {
                     layoutUI(); // needed for "top" UIPlacement, to auto-arrange the buttons
                 }
                 updateLivePhotoIndicator();
-                hidebuttons();
+                // RenCam: the gallery thumbnail (last-photo shortcut) must stay visible whenever the
+                // GUI is shown, just like the iOS Camera app. Previously hidebuttons() was called
+                // here unconditionally, and hidebuttons() sets the gallery (and exposure) button to
+                // GONE - which meant the gallery shortcut was hidden again immediately after every
+                // showGUI() call (i.e. at startup and after every capture), so it never appeared.
+                View galleryButton = main_activity.findViewById(R.id.gallery);
+                galleryButton.setVisibility(visibility_video);
             }
         });
     }
