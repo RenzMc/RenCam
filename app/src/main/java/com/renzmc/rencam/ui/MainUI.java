@@ -630,7 +630,15 @@ public class MainUI {
             layoutParams.addRule(ui_independent_right_of, 0);
             {
                 int margin = (int) (12 * scale + 0.5f); // convert dps to pixels
-                setMarginsForSystemUI(layoutParams, margin, 0, 0, margin);
+                // RenCam: in "top" UI placement the icon panel (settings / popup / exposure / ...)
+                // is spread evenly across the full width of the top edge, so its left-most button
+                // (exposure) lands exactly where the LIVE badge used to sit - the exposure button
+                // then appeared to "cover" the LIVE badge whenever it became visible (e.g. after
+                // turning Live Photo off and returning to photo mode). Push the LIVE badge down by
+                // one button height so it always sits *below* the icon row and can never be covered.
+                int icon_row_height = main_activity.getResources().getDimensionPixelSize(R.dimen.onscreen_button_size);
+                int gap = (int) (8 * scale + 0.5f);
+                setMarginsForSystemUI(layoutParams, margin + icon_row_height + gap, 0, 0, margin);
             }
             view.setLayoutParams(layoutParams);
             setViewRotation(view, ui_rotation);

@@ -368,7 +368,10 @@ public class LivePhotoViewerActivity extends AppCompatActivity {
         imageView.setVisibility(View.GONE);
         playHint.setVisibility(View.GONE);
         videoView.setVisibility(View.VISIBLE);
-        videoView.setVideoURI(uri);
+        // RenCam: set the listeners BEFORE setVideoURI(). setVideoURI() kicks off prepareAsync(),
+        // and for a small local file that can finish before a listener registered afterwards is
+        // attached - in which case onPrepared() never fires and the clip never starts (the "Live
+        // Photo won't play" symptom). Registering first removes that race.
         videoView.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
             @Override
             public void onPrepared(MediaPlayer mp) {
@@ -403,6 +406,8 @@ public class LivePhotoViewerActivity extends AppCompatActivity {
                 return true;
             }
         });
+        // Now that every listener is attached, start preparing the clip.
+        videoView.setVideoURI(uri);
     }
 
     private void stopPlayback() {

@@ -377,48 +377,66 @@ public final class LivePhotoHelper {
      * @return true on success
      */
     public static boolean extractVideoFromMotionPhoto(Context context, Uri uri, File cacheFile) {
-        try (InputStream inputStream = context.getContentResolver().openInputStream(uri)) {
-            if (inputStream == null) {
-                return false;
-            }
-            byte[] buffer = new byte[64 * 1024];
+        try {
+            // Pass 1: locate the embedded MP4 ('ftyp' box). A content InputStream cannot seek
+            // backwards, so we track the true stream position and carry the last 3 bytes of each
+            // chunk over to the front of the next one. The previous version advanced the position
+            // by (bytesRead - 3) *without* re-reading those bytes, which made the computed offset
+            // drift by ~3 bytes per 64 KB chunk. For a real Motion Photo the 'ftyp' box is megabytes
+            // in (after the JPEG), so the drift was hundreds of bytes - the extracted "MP4" then
+            // started in the wrong place and was corrupt, which is why Live Photos could not be
+            // played in the in-app gallery.
             long ftypOffset = -1L;
-            long pos = 0L;
-            int bytesRead;
-            while ((bytesRead = inputStream.read(buffer)) != -1) {
-                for (int i = 0; i < bytesRead - 3; i++) {
-                    if (buffer[i] == FTYP[0] && buffer[i + 1] == FTYP[1]
-                            && buffer[i + 2] == FTYP[2] && buffer[i + 3] == FTYP[3]) {
-                        ftypOffset = pos + i;
+            try (InputStream in = context.getContentResolver().openInputStream(uri)) {
+                if (in == null) {
+                    return false;
+                }
+                final int chunk = 64 * 1024;
+                final int overlap = FTYP.length - 1;
+                byte[] buf = new byte[chunk + overlap];
+                int carry = 0;
+                long basePos = 0L;
+                int read;
+                while ((read = in.read(buf, carry, chunk)) != -1) {
+                    int total = carry + read;
+                    int idx = findSubarray(buf, FTYP, total);
+                    if (idx != -1) {
+                        ftypOffset = basePos - carry + idx;
                         break;
                     }
+                    carry = Math.min(overlap, total);
+                    if (carry > 0) {
+                        System.arraycopy(buf, total - carry, buf, 0, carry);
+                    }
+                    basePos += read;
                 }
-                if (ftypOffset != -1L) {
-                    break;
-                }
-                pos += bytesRead - 3;
             }
             if (ftypOffset == -1L) {
                 return false;
             }
-            // Re-open and skip to the MP4 start, then copy the remainder.
-            try (InputStream skipStream = context.getContentResolver().openInputStream(uri)) {
-                if (skipStream == null) {
+            // Pass 2: copy from the MP4 start (the 4 bytes before 'ftyp' are the box size) to EOF.
+            // We discard the leading bytes by actually reading them rather than relying on
+            // InputStream.skip(), which is not guaranteed to skip the full amount on every
+            // content provider.
+            long startOffset = Math.max(0L, ftypOffset - 4);
+            try (InputStream in = context.getContentResolver().openInputStream(uri)) {
+                if (in == null) {
                     return false;
                 }
-                long toSkip = Math.max(0L, ftypOffset - 4);
-                long skipped = 0L;
-                while (skipped < toSkip) {
-                    long s = skipStream.skip(toSkip - skipped);
-                    if (s <= 0) {
+                long remaining = startOffset;
+                byte[] skipBuf = new byte[64 * 1024];
+                while (remaining > 0) {
+                    int toRead = (int) Math.min(skipBuf.length, remaining);
+                    int r = in.read(skipBuf, 0, toRead);
+                    if (r <= 0) {
                         break;
                     }
-                    skipped += s;
+                    remaining -= r;
                 }
                 try (FileOutputStream out = new FileOutputStream(cacheFile)) {
                     byte[] copyBuffer = new byte[128 * 1024];
                     int read;
-                    while ((read = skipStream.read(copyBuffer)) != -1) {
+                    while ((read = in.read(copyBuffer)) != -1) {
                         out.write(copyBuffer, 0, read);
                     }
                 }
@@ -436,19 +454,66 @@ public final class LivePhotoHelper {
      * Determines whether a Uri represents a Motion Photo (contains an embedded MP4).
      */
     public static boolean isMotionPhoto(Context context, Uri uri) {
-        try (InputStream inputStream = context.getContentResolver().openInputStream(uri)) {
-            if (inputStream == null) {
+        // Primary, fast check: a Motion Photo carries an XMP packet with GCamera:MotionPhoto="1"
+        // injected right after the JPEG SOI marker, so it is always near the START of the file
+        // regardless of the still's resolution. The old implementation only scanned the first 8 MB
+        // for the MP4 'ftyp' box, which failed for large (high-resolution) JPEGs whose embedded
+        // video starts beyond 8 MB - those Live Photos showed no LIVE badge and could not be played
+        // in the in-app gallery.
+        final byte[] xmpMarker = "MotionPhoto=\"1\"".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        final byte[] nsMarker = "ns.google.com/photos/1.0/camera".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        try (InputStream in = context.getContentResolver().openInputStream(uri)) {
+            if (in == null) {
                 return false;
             }
-            byte[] buffer = new byte[64 * 1024];
-            int bytesRead;
+            final int chunk = 64 * 1024;
+            final int overlap = Math.max(xmpMarker.length, nsMarker.length) - 1;
+            byte[] buf = new byte[chunk + overlap];
+            int carry = 0;
             long totalRead = 0L;
-            long maxSearch = 8L * 1024 * 1024;
-            while ((bytesRead = inputStream.read(buffer)) != -1 && totalRead < maxSearch) {
-                if (findSubarray(buffer, FTYP) != -1) {
+            int read;
+            while ((read = in.read(buf, carry, chunk)) != -1) {
+                int total = carry + read;
+                if (findSubarray(buf, xmpMarker, total) != -1
+                        || findSubarray(buf, nsMarker, total) != -1) {
                     return true;
                 }
-                totalRead += bytesRead;
+                totalRead += read;
+                if (totalRead >= 1024 * 1024) {
+                    break; // the XMP packet is always within the first megabyte
+                }
+                carry = Math.min(overlap, total);
+                if (carry > 0) {
+                    System.arraycopy(buf, total - carry, buf, 0, carry);
+                }
+            }
+        } catch (Exception e) {
+            // fall through to the ftyp scan
+        }
+        // Fallback: look for the embedded MP4 'ftyp' box (third-party Motion Photos that don't use
+        // the XMP packet we recognise). Carry the last 3 bytes across chunk boundaries so a
+        // signature split between two reads is still found.
+        try (InputStream in = context.getContentResolver().openInputStream(uri)) {
+            if (in == null) {
+                return false;
+            }
+            final int chunk = 64 * 1024;
+            final int overlap = FTYP.length - 1;
+            byte[] buf = new byte[chunk + overlap];
+            int carry = 0;
+            long totalRead = 0L;
+            final long maxSearch = 64L * 1024 * 1024;
+            int read;
+            while ((read = in.read(buf, carry, chunk)) != -1 && totalRead < maxSearch) {
+                int total = carry + read;
+                if (findSubarray(buf, FTYP, total) != -1) {
+                    return true;
+                }
+                totalRead += read;
+                carry = Math.min(overlap, total);
+                if (carry > 0) {
+                    System.arraycopy(buf, total - carry, buf, 0, carry);
+                }
             }
             return false;
         } catch (Exception e) {
