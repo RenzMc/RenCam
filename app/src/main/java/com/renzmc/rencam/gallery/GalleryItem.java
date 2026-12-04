@@ -26,6 +26,12 @@ public class GalleryItem {
     /** True once {@link #isMotionPhoto} has been resolved (so we don't re-scan). */
     public volatile boolean motionPhotoChecked;
 
+    /**
+     * Cached extracted MP4 for a Live Photo, so switching between Play/Loop doesn't re-extract the
+     * embedded video every time. Null until first playback.
+     */
+    public volatile java.io.File liveVideoFile;
+
     public GalleryItem(Uri uri, long date, boolean isVideo, String displayName) {
         this.uri = uri;
         this.date = date;

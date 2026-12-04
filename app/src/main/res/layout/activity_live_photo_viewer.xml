@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RenCam Live Photo / media viewer: shows the still and plays the embedded video. -->
+<!-- RenCam media viewer: full-screen still / Live Photo / video with a Static / Play / Loop switcher. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/viewer_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FF000000">
+    android:background="@color/ios_camera_black">
 
     <ImageView
         android:id="@+id/viewer_image"
@@ -27,62 +28,144 @@
         android:layout_gravity="center"
         android:visibility="gone" />
 
-    <!-- Live Photo play button -->
-    <ImageView
-        android:id="@+id/viewer_play"
-        android:layout_width="64dp"
-        android:layout_height="64dp"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="40dp"
-        android:background="@drawable/bg_gallery_play"
-        android:padding="14dp"
-        android:src="@android:drawable/ic_media_play"
-        android:contentDescription="@string/live_photo_play"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/viewer_live_badge"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top|start"
-        android:layout_margin="16dp"
-        android:background="@drawable/bg_live_photo_badge"
-        android:paddingLeft="10dp"
-        android:paddingRight="10dp"
-        android:paddingTop="3dp"
-        android:paddingBottom="3dp"
-        android:text="@string/live_photo_badge"
-        android:textColor="#FFFFFF"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        android:visibility="gone" />
+    <!-- Top scrim + close -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="120dp"
+        android:layout_gravity="top"
+        android:background="@drawable/bg_viewer_top" />
 
     <ImageButton
         android:id="@+id/viewer_close"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_gravity="top|end"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_gravity="top|start"
         android:layout_margin="8dp"
         android:background="?android:attr/selectableItemBackground"
         android:src="@android:drawable/ic_menu_close_clear_cancel"
         android:contentDescription="@string/gallery_close" />
 
+    <TextView
+        android:id="@+id/viewer_counter"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="18dp"
+        android:textColor="#FFFFFFFF"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <!-- Swipe / step navigation -->
     <ImageButton
         android:id="@+id/viewer_prev"
-        android:layout_width="48dp"
+        android:layout_width="44dp"
         android:layout_height="match_parent"
         android:layout_gravity="start|center_vertical"
+        android:alpha="0.55"
         android:background="?android:attr/selectableItemBackground"
         android:src="@android:drawable/ic_media_previous"
         android:contentDescription="@string/gallery_prev" />
 
     <ImageButton
         android:id="@+id/viewer_next"
-        android:layout_width="48dp"
+        android:layout_width="44dp"
         android:layout_height="match_parent"
         android:layout_gravity="end|center_vertical"
+        android:alpha="0.55"
         android:background="?android:attr/selectableItemBackground"
         android:src="@android:drawable/ic_media_next"
         android:contentDescription="@string/gallery_next" />
+
+    <!-- Bottom scrim -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_viewer_bottom" />
+
+    <TextView
+        android:id="@+id/viewer_live_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="16dp"
+        android:layout_marginLeft="16dp"
+        android:layout_marginTop="60dp"
+        android:background="@drawable/bg_live_photo_badge"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp"
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp"
+        android:text="@string/live_photo_badge"
+        android:textColor="#FFFFFFFF"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <!-- Subtle play hint (Live Photo / video) -->
+    <ImageView
+        android:id="@+id/viewer_play"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_gallery_play"
+        android:padding="14dp"
+        android:src="@android:drawable/ic_media_play"
+        android:contentDescription="@string/live_photo_play"
+        android:visibility="gone" />
+
+    <!-- Static / Play / Loop segmented control -->
+    <LinearLayout
+        android:id="@+id/viewer_modes"
+        android:layout_width="246dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="34dp"
+        android:background="@drawable/bg_segmented"
+        android:orientation="horizontal"
+        android:padding="3dp">
+
+        <TextView
+            android:id="@+id/viewer_mode_static"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/bg_segment_normal"
+            android:gravity="center"
+            android:paddingTop="9dp"
+            android:paddingBottom="9dp"
+            android:text="@string/gallery_mode_static"
+            android:textColor="#FFFFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/viewer_mode_play"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/bg_segment_normal"
+            android:gravity="center"
+            android:paddingTop="9dp"
+            android:paddingBottom="9dp"
+            android:text="@string/gallery_mode_play"
+            android:textColor="#FFFFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/viewer_mode_loop"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/bg_segment_normal"
+            android:gravity="center"
+            android:paddingTop="9dp"
+            android:paddingBottom="9dp"
+            android:text="@string/gallery_mode_loop"
+            android:textColor="#FFFFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
 </FrameLayout>

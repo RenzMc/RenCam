@@ -3,4 +3,14 @@
     <color name="seekbar_background">#20000000</color>
     <color name="icons_background">#20000000</color> <!-- when used as background color for imagebutton, the rgb color seems to be ignored for Android 6 onwards, but still relevant for older versions -->
     <color name="icons_background_tint">#ff000000</color>
+
+    <!-- RenCam iOS-style palette -->
+    <color name="ios_camera_black">#FF000000</color>
+    <color name="ios_control_bg">#4D000000</color>
+    <color name="ios_control_stroke">#33FFFFFF</color>
+    <color name="ios_accent_yellow">#FFFFD60A</color>
+    <color name="ios_accent_red">#FFFF453A</color>
+    <color name="ios_gallery_bg">#FF000000</color>
+    <color name="ios_gallery_surface">#FF1C1C1E</color>
+    <color name="ios_gallery_secondary">#FF8E8E93</color>
 </resources>

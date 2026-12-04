@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RenCam iOS-style video shutter (pressed): red disc shrinks slightly. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <size android:width="86dp" android:height="86dp" />
+            <stroke android:width="3.5dp" android:color="#CCFFFFFF" />
+            <solid android:color="#00000000" />
+        </shape>
+    </item>
+    <item android:left="15dp" android:top="15dp" android:right="15dp" android:bottom="15dp">
+        <shape android:shape="oval">
+            <solid android:color="#CCFF453A" />
+        </shape>
+    </item>
+</layer-list>

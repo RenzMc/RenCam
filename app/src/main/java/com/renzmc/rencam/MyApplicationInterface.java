@@ -2266,9 +2266,9 @@ public class MyApplicationInterface extends BasicApplicationInterface implements
         }
         main_activity.stopAudioListeners(); // important otherwise MediaRecorder will fail to start() if we have an audiolistener! Also don't want to have the speech recognizer going off
         ImageButton view = main_activity.findViewById(R.id.take_photo);
-        view.setImageResource(R.drawable.take_video_recording);
+        view.setImageResource(R.drawable.ios_shutter_recording);
         view.setContentDescription( getContext().getResources().getString(R.string.stop_video) );
-        view.setTag(R.drawable.take_video_recording); // for testing
+        view.setTag(R.drawable.ios_shutter_recording); // for testing
         main_activity.getMainUI().destroyPopup(); // as the available popup options change while recording video
     }
 

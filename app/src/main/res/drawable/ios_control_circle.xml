@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RenCam iOS-style: translucent "glass" circular control background. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@color/ios_control_bg" />
+    <stroke android:width="0.6dp" android:color="@color/ios_control_stroke" />
+</shape>

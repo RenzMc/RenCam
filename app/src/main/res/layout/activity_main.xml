@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/ios_camera_black"
     tools:context=".MainActivity" >
 
     <FrameLayout
@@ -14,9 +15,9 @@
     
     <ImageButton
         android:id="@+id/take_photo"
-        android:layout_width="100dp"
-        android:layout_height="100dp"
-        android:padding="10dp"
+        android:layout_width="92dp"
+        android:layout_height="92dp"
+        android:padding="3dp"
         android:scaleType="fitCenter"
         android:contentDescription="@string/take_photo"
         app:srcCompat="@drawable/take_photo_selector"
@@ -26,33 +27,26 @@
 
     <ImageButton
         android:id="@+id/switch_camera"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
-        android:padding="12dp"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:padding="13dp"
         android:scaleType="fitCenter"
         android:contentDescription="@string/switch_to_front_camera"
         app:srcCompat="@drawable/baseline_switch_camera_white_48"
         android:onClick="clickedSwitchCamera"
-        android:background="@drawable/circle_background"
-        android:backgroundTint="@color/icons_background_tint"
-        android:backgroundTintMode="src_in"
+        android:background="@drawable/ios_control_circle"
         />
 
     <ImageButton
         android:id="@+id/switch_multi_camera"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
-        android:paddingLeft="15dp"
-        android:paddingRight="15dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="18dp"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:padding="13dp"
         android:scaleType="fitCenter"
         android:contentDescription="@string/switch_multi_camera"
         app:srcCompat="@drawable/baseline_add_a_photo_white_48"
         android:onClick="clickedSwitchMultiCamera"
-        android:background="@drawable/circle_background"
-        android:backgroundTint="@color/icons_background_tint"
-        android:backgroundTintMode="src_in"
+        android:background="@drawable/ios_control_circle"
         android:visibility="gone"
         />
 
@@ -60,18 +54,16 @@
          ultra-wide camera for the current facing (see MainActivity.showZoomRatioIcon()). -->
     <TextView
         android:id="@+id/zoom_ratio"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
+        android:layout_width="52dp"
+        android:layout_height="34dp"
         android:gravity="center"
         android:textColor="#ffffffff"
-        android:textSize="15sp"
+        android:textSize="13sp"
         android:textStyle="bold"
         android:text="@string/zoom_ratio_1x"
         android:contentDescription="@string/zoom_ratio"
         android:onClick="clickedZoomRatio"
-        android:background="@drawable/circle_background"
-        android:backgroundTint="@color/icons_background_tint"
-        android:backgroundTintMode="src_in"
+        android:background="@drawable/ios_pill"
         android:visibility="gone"
         />
 
@@ -104,15 +96,15 @@
     <!-- alpha of 0.5 flags up Google Play prelaunch warning about contrast ratio too low (2.92; should be at least 3)-->
     <ImageButton
         android:id="@+id/switch_video"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
-        android:padding="10dp"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:padding="13dp"
         android:scaleType="fitCenter"
         android:contentDescription="@string/switch_to_video"
         app:srcCompat="@drawable/take_video"
-        android:alpha="0.55"
+        android:alpha="1.0"
         android:onClick="clickedSwitchVideo"
-        android:background="@null"
+        android:background="@drawable/ios_control_circle"
         />
 
     <ImageButton
@@ -134,16 +126,16 @@
         android:id="@+id/live_photo_indicator"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:minWidth="64dp"
-        android:minHeight="34dp"
+        android:minWidth="60dp"
+        android:minHeight="32dp"
         android:gravity="center"
         android:paddingLeft="12dp"
         android:paddingRight="12dp"
         android:paddingTop="4dp"
         android:paddingBottom="4dp"
-        android:background="@drawable/live_photo_indicator_background"
+        android:background="@drawable/ios_pill"
         android:text="@string/live_photo_indicator"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/ios_accent_yellow"
         android:textSize="12sp"
         android:textStyle="bold"
         android:contentDescription="@string/live_photo_mode_active"
@@ -212,15 +204,13 @@
         -->
     <ImageButton
         android:id="@+id/gallery"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="54dp"
+        android:layout_height="54dp"
         android:padding="0dp"
-        android:scaleType="fitCenter"
+        android:scaleType="centerCrop"
         android:contentDescription="@string/gallery"
         app:srcCompat="@drawable/baseline_photo_library_white_48"
-        android:background="#00000000"
-        android:backgroundTint="@color/icons_background_tint"
-        android:backgroundTintMode="src_in"
+        android:background="@drawable/ios_gallery_thumb"
         android:onClick="clickedGallery"
         />
 
@@ -228,13 +218,11 @@
         android:id="@+id/settings"
         android:layout_width="@dimen/onscreen_button_size"
         android:layout_height="@dimen/onscreen_button_size"
-        android:padding="10dp"
+        android:padding="14dp"
         android:scaleType="fitCenter"
         android:contentDescription="@string/action_settings"
         app:srcCompat="@drawable/settings"
-        android:background="@color/icons_background"
-        android:backgroundTint="@color/icons_background_tint"
-        android:backgroundTintMode="src_in"
+        android:background="@drawable/ios_control_circle"
         android:onClick="clickedSettings"
         />
 
@@ -242,13 +230,11 @@
         android:id="@+id/popup"
         android:layout_width="@dimen/onscreen_button_size"
         android:layout_height="@dimen/onscreen_button_size"
-        android:padding="10dp"
+        android:padding="14dp"
         android:scaleType="fitCenter"
         android:contentDescription="@string/action_popup"
         app:srcCompat="@drawable/popup"
-        android:background="@color/icons_background"
-        android:backgroundTint="@color/icons_background_tint"
-        android:backgroundTintMode="src_in"
+        android:background="@drawable/ios_control_circle"
         android:onClick="clickedPopupSettings"
         />
     

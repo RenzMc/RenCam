@@ -440,9 +440,8 @@ public class MainUI {
                 view.setLayoutParams(layoutParams);
                 setViewRotation(view, ui_rotation);
             }
-            else {
-                buttons_permanent.add(main_activity.findViewById(R.id.gallery));
-            }
+            // RenCam iOS-style: the gallery thumbnail is positioned on its own (bottom-left),
+            // rather than as part of the top icon panel chain.
             buttons_permanent.add(main_activity.findViewById(R.id.settings));
             buttons_permanent.add(main_activity.findViewById(R.id.popup));
             buttons_permanent.add(main_activity.findViewById(R.id.exposure));
@@ -588,6 +587,33 @@ public class MainUI {
             view.setLayoutParams(layoutParams);
             setViewRotation(view, ui_rotation);
 
+            // RenCam iOS-style: gallery thumbnail at the bottom-left, like the iOS Camera app.
+            // Positioned independently of the top icon-panel chain so it reads as the "last photo"
+            // shortcut next to the shutter.
+            view = main_activity.findViewById(R.id.gallery);
+            layoutParams = (RelativeLayout.LayoutParams)view.getLayoutParams();
+            layoutParams.addRule(iconpanel_align_parent_left, 0);
+            layoutParams.addRule(iconpanel_align_parent_right, 0);
+            layoutParams.addRule(iconpanel_align_parent_top, 0);
+            layoutParams.addRule(iconpanel_align_parent_bottom, 0);
+            layoutParams.addRule(iconpanel_above, 0);
+            layoutParams.addRule(iconpanel_below, 0);
+            layoutParams.addRule(iconpanel_left_of, 0);
+            layoutParams.addRule(iconpanel_right_of, 0);
+            // bottom-left of the UI frame (portrait: physical bottom-left). Using the
+            // orientation-aware aliases (rather than raw ALIGN_PARENT_*) keeps the thumbnail
+            // rotating correctly with the rest of the UI in landscape.
+            layoutParams.addRule(align_parent_left, 0);   // clear "top"
+            layoutParams.addRule(align_parent_top, 0);    // clear "right"
+            layoutParams.addRule(align_parent_bottom, RelativeLayout.TRUE); // "left"
+            layoutParams.addRule(align_parent_right, RelativeLayout.TRUE);  // "bottom"
+            {
+                int gallery_margin = (int) (22 * scale + 0.5f); // convert dps to pixels
+                setMarginsForSystemUI(layoutParams, 0, 0, gallery_margin + navigation_gap, gallery_margin);
+            }
+            view.setLayoutParams(layoutParams);
+            setViewRotation(view, ui_rotation);
+
             // RenCam: the "LIVE" badge is a quick on/off toggle. It used to be anchored above the
             // shutter button (ui_independent_above == the same slot as switch_camera), so it
             // overlapped the camera-switch button and was hard to tap. Put it in the top-left corner
@@ -642,19 +668,24 @@ public class MainUI {
             view.setLayoutParams(layoutParams);
             setViewRotation(view, ui_rotation);
 
-            // RenCam: 0.5x/1x zoom-ratio toggle - placed to the LEFT of the shutter button
-            // (ui_independent_below == LEFT_OF in portrait), vertically aligned with it.
+            // RenCam iOS-style: 0.5x/1x zoom-ratio pill sits directly ABOVE the shutter, centred
+            // with it (like the iOS Camera zoom control), instead of beside it.
             view = main_activity.findViewById(R.id.zoom_ratio);
             layoutParams = (RelativeLayout.LayoutParams)view.getLayoutParams();
             layoutParams.addRule(align_parent_left, 0);
-            layoutParams.addRule(align_parent_right, RelativeLayout.TRUE);
+            layoutParams.addRule(align_parent_right, 0);
             layoutParams.addRule(align_parent_top, 0);
             layoutParams.addRule(align_parent_bottom, 0);
             layoutParams.addRule(ui_independent_above, 0);
-            layoutParams.addRule(ui_independent_below, R.id.take_photo);
+            layoutParams.addRule(ui_independent_below, 0);
             layoutParams.addRule(ui_independent_left_of, 0);
             layoutParams.addRule(ui_independent_right_of, 0);
-            setMarginsForSystemUI(layoutParams, 0, 0, navigation_gap, 0);
+            layoutParams.addRule(RelativeLayout.ABOVE, R.id.take_photo);
+            layoutParams.addRule(RelativeLayout.CENTER_HORIZONTAL, RelativeLayout.TRUE);
+            {
+                int margin = (int) (10 * scale + 0.5f); // convert dps to pixels
+                layoutParams.setMargins(0, 0, 0, margin);
+            }
             view.setLayoutParams(layoutParams);
             setViewRotation(view, ui_rotation);
 
@@ -1118,7 +1149,7 @@ public class MainUI {
             if( main_activity.getPreview().isVideo() ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "set icon to video");
-                resource = main_activity.getPreview().isVideoRecording() ? R.drawable.take_video_recording : R.drawable.take_video_selector;
+                resource = main_activity.getPreview().isVideoRecording() ? R.drawable.ios_shutter_recording : R.drawable.take_video_selector;
                 content_description = main_activity.getPreview().isVideoRecording() ? R.string.stop_video : R.string.start_video;
                 switch_video_content_description = R.string.switch_to_photo;
             }

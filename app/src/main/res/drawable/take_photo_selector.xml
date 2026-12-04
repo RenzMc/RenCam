@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- RenCam iOS-style photo shutter (ring + white disc). -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_pressed="true"
-          android:drawable="@drawable/take_photo_pressed" /> <!-- pressed -->
-    <item android:drawable="@drawable/take_photo" /> <!-- default -->
+          android:drawable="@drawable/ios_shutter_photo_pressed" /> <!-- pressed -->
+    <item android:drawable="@drawable/ios_shutter_photo" /> <!-- default -->
 </selector>
